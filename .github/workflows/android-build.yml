@@ -1,39 +1,22 @@
-name: Android Build
-
+name: Bygg APK
 on:
   push:
-    branches: [ main, master ]
   workflow_dispatch:
-
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-
+      - run: python3 setup.py
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: 17
-
       - uses: gradle/actions/setup-gradle@v4
         with:
-          gradle-version: "8.4"
-          validate-wrappers: false
-
-      - name: Build Debug APK
-        shell: bash
-        run: |
-          set -o pipefail
-          gradle assembleDebug --no-daemon --console=plain 2>&1 | tee build.log
-
-      - name: Vis feil
-        if: failure()
-        shell: bash
-        run: |
-          grep -E 'e: |What went wrong|error:' -A3 build.log | head -40
-
+          gradle-version: "8.9"
+      - run: gradle assembleDebug --no-daemon
       - uses: actions/upload-artifact@v4
         with:
-          name: app-debug
-          path: app/build/outputs/apk/debug/*.apk
+          name: onsk-apk
+          path: app/build/outputs/apk/debug/app-debug.apk
